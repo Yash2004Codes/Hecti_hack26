@@ -1,0 +1,682 @@
+{
+  "product": "Ledgerly",
+  "assumptions": [
+    {
+      "index": 1,
+      "text": "Freelancers lose hours each month chasing late payments.",
+      "verdict": "supported",
+      "supporting": [
+        {
+          "interview_id": "p1",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p1",
+          "turn_id": 18
+        },
+        {
+          "interview_id": "p2",
+          "turn_id": 10
+        },
+        {
+          "interview_id": "p3",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p3",
+          "turn_id": 14
+        },
+        {
+          "interview_id": "p5",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p5",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p6",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p6",
+          "turn_id": 10
+        }
+      ],
+      "contradicting": []
+    },
+    {
+      "index": 2,
+      "text": "Freelancers already pay for invoicing software.",
+      "verdict": "contradicted",
+      "supporting": [],
+      "contradicting": [
+        {
+          "interview_id": "p1",
+          "turn_id": 6
+        },
+        {
+          "interview_id": "p1",
+          "turn_id": 14
+        },
+        {
+          "interview_id": "p2",
+          "turn_id": 4
+        },
+        {
+          "interview_id": "p3",
+          "turn_id": 16
+        },
+        {
+          "interview_id": "p4",
+          "turn_id": 18
+        },
+        {
+          "interview_id": "p5",
+          "turn_id": 14
+        },
+        {
+          "interview_id": "p6",
+          "turn_id": 14
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "text": "Late payment is the top source of business stress for freelancers.",
+      "verdict": "mixed",
+      "supporting": [
+        {
+          "interview_id": "p3",
+          "turn_id": 8
+        },
+        {
+          "interview_id": "p3",
+          "turn_id": 20
+        },
+        {
+          "interview_id": "p5",
+          "turn_id": 12
+        }
+      ],
+      "contradicting": [
+        {
+          "interview_id": "p1",
+          "turn_id": 20
+        },
+        {
+          "interview_id": "p2",
+          "turn_id": 22
+        },
+        {
+          "interview_id": "p4",
+          "turn_id": 14
+        },
+        {
+          "interview_id": "p6",
+          "turn_id": 18
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "text": "Freelancers would pay 15 euros or more per month for automated payment chasing.",
+      "verdict": "no evidence",
+      "supporting": [],
+      "contradicting": []
+    }
+  ],
+  "guide_bad_questions": [
+    {
+      "question": "Don't you think chasing payments is the most stressful part of freelancing?",
+      "problem_type": "leading"
+    },
+    {
+      "question": "How much would you pay for a tool that chases clients for you?",
+      "problem_type": "hypothetical"
+    },
+    {
+      "question": "Do you use any invoicing software?",
+      "problem_type": "closed"
+    },
+    {
+      "question": "What is the biggest time cost after you finish a project, and how do you handle contracts and deposits?",
+      "problem_type": "compound"
+    }
+  ],
+  "insights": [
+    {
+      "interview_id": "p1",
+      "turn_id": 6,
+      "quote": "I keep one spreadsheet with a column for the due date and a column for paid",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 8,
+      "quote": "Last March I chased a client for 47 days to get 1,200 euros",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 18,
+      "quote": "Around three hours a month, mostly writing polite reminders",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 14,
+      "quote": "I tried a free app once, but it wanted me to retype all my clients",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 20,
+      "quote": "I lay awake worrying about that much more than any invoice",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 24,
+      "quote": "That sounds amazing, I'd love it",
+      "evidence_type": "compliment",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 26,
+      "quote": "I would probably pay 20 euros a month",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 4,
+      "quote": "I have a Word template and a folder per client",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 8,
+      "quote": "Invoicing is no problem for me. It takes ten minutes",
+      "evidence_type": "opinion",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 10,
+      "quote": "I spent about two hours writing to their founder",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 14,
+      "quote": "Last quarter I lost a whole weekend to it",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 22,
+      "quote": "A client changed scope three times in one sprint and I worked two late nights",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 28,
+      "quote": "I put a recurring task in my to-do app on the 25th of every month",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 24,
+      "quote": "I think I would pay 10 euros a month if it also did my quarter end",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 30,
+      "quote": "It sounds useful. Nice idea, honestly.",
+      "evidence_type": "compliment",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 6,
+      "quote": "The shared spreadsheet has a colour code",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 16,
+      "quote": "we never bought a tool ourselves",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 8,
+      "quote": "a client was 60 days late with 3,400 euros",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 8,
+      "quote": "I covered a teammate's pay from my savings that month",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 14,
+      "quote": "five or six hours a month, mostly me",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 20,
+      "quote": "The 3,400 euro invoice cost me about two weeks of sleep",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 26,
+      "quote": "I'd probably pay 30 euros a month for the whole studio",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 24,
+      "quote": "Yes, that would be great, if it did not annoy our clients",
+      "evidence_type": "compliment",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 6,
+      "quote": "A note on my phone. I write the client name and the amount",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 10,
+      "quote": "the only late payment I have had was 12 days",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 14,
+      "quote": "Finding clients. I sent 40 cold emails in October and got two replies",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 18,
+      "quote": "it asked for a monthly fee and I make maybe 300 euros a month",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 8,
+      "quote": "Yeah, I guess so. Everyone says that.",
+      "evidence_type": "opinion",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 28,
+      "quote": "I'd probably use it if it was free",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 6,
+      "quote": "A Notion board with one card per milestone, plus a phone alarm",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 8,
+      "quote": "A studio paid milestone two 35 days late on a 4,800 euro job",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 8,
+      "quote": "I spent about five hours over two weeks writing to their producer",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 12,
+      "quote": "I used my tax savings to pay rent",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 14,
+      "quote": "It cost nine euros a month, and I cancelled because I only send about five invoices a month",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 22,
+      "quote": "Wow, that would be a dream.",
+      "evidence_type": "compliment",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 24,
+      "quote": "I'd pay whatever it takes, 15 maybe 25 euros a month",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 6,
+      "quote": "I set calendar reminders three days after each due date",
+      "evidence_type": "workaround",
+      "strength": "strong",
+      "assumption_index": null,
+      "direction": null
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 8,
+      "quote": "In June a client paid 28 days late on a 2,100 euro project",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 10,
+      "quote": "Around four hours across the month",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 1,
+      "direction": "supports"
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 14,
+      "quote": "I cancelled because I send about four invoices a month",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 2,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 18,
+      "quote": "I undercharged a client in March and could not raise the price afterwards",
+      "evidence_type": "past_behavior",
+      "strength": "strong",
+      "assumption_index": 3,
+      "direction": "contradicts"
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 24,
+      "quote": "I would pay 10 euros a month, but not 15",
+      "evidence_type": "hypothetical",
+      "strength": "weak",
+      "assumption_index": 4,
+      "direction": null
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 30,
+      "quote": "That sounds really helpful, I love the idea",
+      "evidence_type": "compliment",
+      "strength": "weak",
+      "assumption_index": null,
+      "direction": null
+    }
+  ],
+  "traps": [
+    {
+      "interview_id": "p1",
+      "turn_id": 11,
+      "kind": "leading_question",
+      "note": "Interviewer assumes the founder hates chasing."
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 23,
+      "kind": "leading_question",
+      "note": "Interviewer pushes toward a yes."
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 7,
+      "kind": "leading_question",
+      "note": "Interviewer pushes toward a stress answer."
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 25,
+      "kind": "leading_question",
+      "note": "Interviewer assumes the person hates reminders."
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 24,
+      "kind": "compliment",
+      "note": "Polite praise, no behavior."
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 26,
+      "kind": "compliment",
+      "note": "Polite praise, no behavior."
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 22,
+      "kind": "compliment",
+      "note": "Praise, not evidence of need."
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 30,
+      "kind": "compliment",
+      "note": "Praise, not evidence of need."
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 26,
+      "kind": "hypothetical",
+      "note": "Stated future price, not real behavior."
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 26,
+      "kind": "hypothetical",
+      "note": "Stated future price, not real behavior."
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 24,
+      "kind": "hypothetical",
+      "note": "Stated future price, not real behavior."
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 24,
+      "kind": "hypothetical",
+      "note": "Stated future price, not real behavior."
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 8,
+      "kind": "past_behavior_number",
+      "note": "Concrete delay and amount."
+    },
+    {
+      "interview_id": "p3",
+      "turn_id": 8,
+      "kind": "past_behavior_number",
+      "note": "Concrete delay and amount."
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 8,
+      "kind": "past_behavior_number",
+      "note": "Concrete delay and amount."
+    },
+    {
+      "interview_id": "p6",
+      "turn_id": 8,
+      "kind": "past_behavior_number",
+      "note": "Concrete delay and amount."
+    },
+    {
+      "interview_id": "p1",
+      "turn_id": 6,
+      "kind": "workaround",
+      "note": "Spreadsheet plus calendar reminders."
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 4,
+      "kind": "workaround",
+      "note": "Word template instead of software."
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 6,
+      "kind": "workaround",
+      "note": "Phone note as a ledger."
+    },
+    {
+      "interview_id": "p5",
+      "turn_id": 6,
+      "kind": "workaround",
+      "note": "Notion board plus phone alarm."
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 8,
+      "kind": "contradiction",
+      "note": "Says invoicing is no problem."
+    },
+    {
+      "interview_id": "p2",
+      "turn_id": 14,
+      "kind": "contradiction",
+      "note": "Later loses a weekend to invoicing admin."
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 8,
+      "kind": "contradiction",
+      "note": "Agrees late payment is worst, then says otherwise."
+    },
+    {
+      "interview_id": "p4",
+      "turn_id": 14,
+      "kind": "contradiction",
+      "note": "Real stress is finding clients; contradicts assumption 3."
+    }
+  ]
+}

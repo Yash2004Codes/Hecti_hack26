@@ -1,0 +1,36 @@
+Interviewer: Thanks for coming. Tell me about yourself.
+P4: I'm studying graphic design in my third year and I freelance on the side, mostly logos and social posts for local shops.
+Interviewer: Tell me about the last time you sent an invoice to a client.
+P4: Three weeks ago. I made a PDF in Canva with the price and my bank details and sent it by message.
+Interviewer: How do you keep track of who owes you money?
+P4: A note on my phone. I write the client name and the amount and delete the line when they pay.
+Interviewer: Surely late payments are the worst part of freelancing, right?
+P4: Yeah, I guess so. Everyone says that.
+Interviewer: Walk me through what happened the last time a client paid late.
+P4: Honestly the only late payment I have had was 12 days, from a bakery. I forgot about it until the next week and then sent one message.
+Interviewer: Was that stressful?
+P4: Not really. I just got paid in cash the next time I visited.
+Interviewer: Describe the last time you felt stressed about your business. What caused it?
+P4: Finding clients. I sent 40 cold emails in October and got two replies. That stressed me out much more than money.
+Interviewer: And exams?
+P4: Exams too. In December I turned down a job because of a deadline week.
+Interviewer: Do you use any invoicing software?
+P4: No. I looked at one, but it asked for a monthly fee and I make maybe 300 euros a month from this.
+Interviewer: What did you try before the Canva PDF?
+P4: Just texting the price. A client asked for something official, so I started using the PDF.
+Interviewer: How many hours a month do you spend on payment follow-up?
+P4: Probably ten minutes. I have only seven clients.
+Interviewer: Tell me about a time a late payment affected your month.
+P4: It has not, to be honest. The bakery one did nothing to my month.
+Interviewer: We are building a tool that chases late payments automatically.
+P4: Cool idea, sounds useful!
+Interviewer: Would you pay for a tool that chases clients automatically?
+P4: I'd probably use it if it was free. I can't see paying for it right now.
+Interviewer: Tell me about the last time you tried a new tool for your freelance work and what happened.
+P4: I tried a portfolio site builder in September. I paid for one month, then cancelled because I never updated it.
+Interviewer: What would make you spend money on admin?
+P4: If I had more clients, maybe. Today I would rather spend on ads for my work.
+Interviewer: Anything else?
+P4: No, I need to run to class.
+Interviewer: Thanks a lot.
+P4: Bye!

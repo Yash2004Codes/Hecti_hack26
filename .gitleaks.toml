@@ -1,0 +1,7 @@
+# Keep the default rules; allow the demo cache, whose sha256 cache keys look like API keys.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "sha256 cache keys in the replay cache are not secrets"
+paths = ['''data/sample/demo_cache\.json''']
