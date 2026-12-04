@@ -24,6 +24,7 @@ from probe.core.ingest import (
     load_transcript,
     parse_transcript,
 )
+from probe.core.synthesize import sample_size_banner
 from probe.llm.client import LLMClient
 from probe.pipeline import run_pipeline
 
@@ -119,11 +120,13 @@ def locked_note() -> None:
         ok = st.checkbox("Discard my marks, takeaways and every review decision", key="reset_ok")
         if st.button("Start over", disabled=not ok):
             mode, guide = st.session_state.mode, st.session_state.guide_text
+            seen = bool(st.session_state.get("result")) or st.session_state.get("revealed_once")
             for key in list(st.session_state.keys()):
                 if not str(key).startswith("_client"):
                     del st.session_state[key]
             init_state()
             st.session_state.mode, st.session_state.guide_text = mode, guide
+            st.session_state.revealed_once = bool(seen)  # a new run after a reveal is not blind
             st.rerun()
 
 
@@ -265,11 +268,10 @@ def screen_guide() -> None:
             if b3.button("Reject", key=f"flag_rej{n}"):
                 s.flags[n] = logic.decide_flag(flag, "rejected")
                 st.rerun()
-    st.download_button(
-        "Download revised guide",
-        logic.revised_guide(s.guide_text, s.flags),
-        file_name="guide_revised.md",
-    )
+    revised, missing = logic.revised_guide(s.guide_text, s.flags)
+    for q in missing:
+        st.warning(f"Could not find this question in your guide; edit it by hand: {q}")
+    st.download_button("Download revised guide", revised, file_name="guide_revised.md")
 
 
 # ---------------------------------------------------------------- 3. upload
@@ -395,8 +397,18 @@ def screen_review() -> None:
     s = st.session_state
     res = s.result
     st.subheader("Review: you vs Probe")
-    if res.synthesis.banner:
-        st.warning(res.synthesis.banner)
+    ids = [t.interview_id for t in s.transcripts]
+    gaps = logic.unanalysed(s.insights)
+    banner = sample_size_banner(len([i for i in ids if i not in gaps]))
+    if banner:
+        st.warning(banner)
+    if gaps:
+        st.warning(
+            f"Not fully analysed: {', '.join(gaps)}. The model failed on part of these "
+            "interviews. Read them yourself; Probe did not guess."
+        )
+    if s.get("revealed_once"):
+        st.info("Not blind: you saw an earlier reveal. The report says so.")
     for w in res.synthesis.warnings:
         st.info(w)
     st.write(logic.agreement_summary(res.synthesis.assumptions))
@@ -514,7 +526,13 @@ def screen_report() -> None:
     ids = [t.interview_id for t in s.transcripts]
     stats = s.result.stats  # snapshot of this analysis run
     md = logic.report_markdown(
-        s.insights, s.result.synthesis, ids, s.result.dropped_count, stats, s.takeaways
+        s.insights,
+        s.result.synthesis,
+        ids,
+        s.result.dropped_count,
+        stats,
+        s.takeaways,
+        blind=not s.get("revealed_once", False),
     )
     m1, m2, m3 = st.columns(3)
     m1.metric("Validated insights", len(logic.validated(s.insights)))

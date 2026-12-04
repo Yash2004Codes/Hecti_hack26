@@ -9,7 +9,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from probe.core.ingest import SUPPORTED_SUFFIXES, EmptyTranscriptError
+from probe.core.ingest import SUPPORTED_SUFFIXES, EmptyTranscriptError, redact_text
 from probe.core.synthesize import SynthesisResult, sample_size_banner
 from probe.llm.client import AllProvidersFailed, DemoCacheMiss
 from probe.schemas import Assumption, GuideFlag, Insight
@@ -23,6 +23,14 @@ STEPS: tuple[str, ...] = ("Setup", "Guide audit", "Upload", "Blind-first", "Revi
 
 
 MD_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]()<>#+!|~$:])")
+
+
+MD_UNESCAPE_RE = re.compile(r"\\(.)")
+
+
+def unanalysed(insights: list[Insight]) -> list[str]:
+    """Interview ids with at least one part the model could not process (sorted)."""
+    return sorted({i.interview_id for i in insights if i.status == "needs_manual_review"})
 
 
 def md_escape(text: str) -> str:
@@ -126,13 +134,26 @@ def decide_flag(flag: GuideFlag, decision: str, edited_rewrite: str | None = Non
     return flag.model_copy(update=update)
 
 
-def revised_guide(guide_text: str, flags: list[GuideFlag]) -> str:
-    """The guide with accepted/edited rewrites substituted for the original questions."""
-    out = guide_text
+QUOTE_MAP = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
+
+
+def revised_guide(guide_text: str, flags: list[GuideFlag]) -> tuple[str, list[str]]:
+    """The guide with accepted/edited rewrites put in place of the original questions.
+
+    Curly and straight quotes match each other (the mapping is one character to one, so
+    positions line up). Returns (revised text, questions that could not be found), so a
+    rewrite is never dropped without the founder knowing.
+    """
+    out, missing = guide_text, []
     for f in flags:
-        if f.decision in ("accepted", "edited") and f.question in out:
-            out = out.replace(f.question, f.rewrite, 1)
-    return out
+        if f.decision not in ("accepted", "edited"):
+            continue
+        at = out.translate(QUOTE_MAP).find(f.question.translate(QUOTE_MAP))
+        if at < 0:
+            missing.append(f.question)
+            continue
+        out = out[:at] + f.rewrite + out[at + len(f.question) :]
+    return out, missing
 
 
 # ---------------------------------------------------------------- blind-first
@@ -143,8 +164,8 @@ def parse_assumptions(text: str) -> list[Assumption]:
     out = []
     for line in text.splitlines():
         cleaned = LIST_PREFIX_RE.sub("", line.strip().lstrip("-*•").strip())
-        if cleaned:
-            out.append(Assumption(text=cleaned))
+        if cleaned:  # assumptions go into cloud prompts too: redact like transcripts
+            out.append(Assumption(text=redact_text(cleaned)))
     return out
 
 
@@ -265,18 +286,38 @@ def report_markdown(
     dropped: int,
     stats: dict,
     takeaways: str = "",
+    blind: bool = True,
 ) -> str:
-    """The exported report: validated insights only, plus honest counts."""
+    """The exported report: validated insights only, plus honest counts.
+
+    All model, transcript and founder text is Markdown-escaped, so a crafted transcript
+    cannot add links, remote images or fake sections to the preview or the export.
+    """
     keep = validated(insights)
     final = with_validated_evidence(synthesis.assumptions, insights)
     bulk = sum(is_bulk_rejected(i) for i in insights)
-    manual = sum(i.decision == "rejected" and not is_bulk_rejected(i) for i in insights)
+    manual = sum(
+        i.decision == "rejected" and not is_bulk_rejected(i) and i.status == "ok" for i in insights
+    )
+    gaps_in_run = unanalysed(insights)
+    full = [i for i in interview_ids if i not in gaps_in_run]
     lines = ["# Probe report", ""]
-    banner = sample_size_banner(len(interview_ids))
+    banner = sample_size_banner(len(full))
     if banner:
         lines += [f"> **{banner}**", ""]
+    if not blind:
+        lines += ["> **Not blind: you saw an earlier reveal before these marks.**", ""]
     lines += [
-        f"- Interviews analysed: {len(interview_ids)}",
+        f"- Interviews uploaded: {len(interview_ids)}",
+        f"- Interviews fully analysed: {len(full)}",
+    ]
+    if gaps_in_run:
+        parts = sum(i.status != "ok" for i in insights)
+        lines.append(
+            f"- Not fully analysed (read these yourself): {', '.join(gaps_in_run)} "
+            f"({parts} part(s) the model could not process)"
+        )
+    lines += [
         f"- Validated insights: {len(keep)}",
         f"- Rejected by you: {manual}",
         f"- Bulk-dismissed (compliment/hypothetical): {bulk}",
@@ -291,12 +332,13 @@ def report_markdown(
     for i in keep:
         edited = " (edited by founder)" if i.decision == "edited" else ""
         lines += [
-            f"- **{i.claim}**{edited}",
-            f'  > "{i.quote}"',
-            f"  `{i.interview_id}` turn {i.turn_id} · {i.evidence_type} · {i.strength}",
+            f"- **{md_escape(i.claim)}**{edited}",
+            f'  > "{md_escape(i.quote)}"',
+            f"  `{i.interview_id}` turn {i.turn_id}, {i.evidence_type}, {i.strength}",
         ]
     lines += ["", "## Assumptions: you vs validated evidence", "", agreement_summary(final), ""]
-    lines += ["| Assumption | You (blind) | Validated evidence | |", "|---|---|---|---|"]
+    you = "You (blind)" if blind else "You (not blind)"
+    lines += [f"| Assumption | {you} | Validated evidence | |", "|---|---|---|---|"]
     for r in agreement_rows(final):
         lines.append(f"| {_cell(r['assumption'])} | {r['you']} | {r['agent']} | {r['match']} |")
     lines += ["", "## Coverage (validated evidence)", ""]
@@ -304,17 +346,20 @@ def report_markdown(
         lines.append("| Assumption | " + " | ".join(interview_ids) + " |")
         lines.append("|---" * (len(interview_ids) + 1) + "|")
         for row in coverage_matrix(final, insights, interview_ids):
-            cells = " | ".join(row[i] or " " for i in interview_ids)
+            cells = " | ".join(
+                "n/a" if i in gaps_in_run else (row[i] or " ") for i in interview_ids
+            )
             lines.append(f"| {_cell(row['assumption'])} | {cells} |")
     gaps = [a for a in final if not (a.supporting_ids or a.contradicting_ids)]
     if gaps:
         lines += ["", "## What you did not hear: no validated evidence yet", ""]
         for a in gaps:
-            lines.append(f"- **{a.text}**")
-            lines += [f"  - Ask: {q}" for q in a.follow_up_questions]
+            lines.append(f"- **{md_escape(a.text)}**")
+            lines += [f"  - Ask: {md_escape(q)}" for q in a.follow_up_questions]
     if takeaways.strip():
-        lines += ["", "## Your own takeaways (written before the reveal)", ""]
-        lines += [f"- {t.strip()}" for t in takeaways.splitlines() if t.strip()]
+        when = "written before the reveal" if blind else "written after an earlier reveal"
+        lines += ["", f"## Your own takeaways ({when})", ""]
+        lines += [f"- {md_escape(t.strip())}" for t in takeaways.splitlines() if t.strip()]
     return "\n".join(lines) + "\n"
 
 
@@ -324,7 +369,7 @@ def _calls_line(stats: dict) -> str:
 
 
 def _cell(text: str) -> str:
-    return text.replace("|", "/").replace("\n", " ")
+    return md_escape(text)  # escapes "|" too, so table cells cannot break the table
 
 
 def report_pdf(markdown: str) -> bytes:
@@ -335,7 +380,7 @@ def report_pdf(markdown: str) -> bytes:
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
     for raw in markdown.splitlines():
-        line = _latin1(raw)
+        line = _latin1(MD_UNESCAPE_RE.sub(r"\1", raw))  # PDF shows plain text
         if line.startswith("# "):
             pdf.set_font("Helvetica", "B", 18)
             line = line[2:]

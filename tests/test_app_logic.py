@@ -118,8 +118,8 @@ def test_guide_flag_decisions_and_revised_guide():
     with pytest.raises(logic.DecisionError):
         logic.decide_flag(flag, "edited", "")
     guide = "1. Would you pay?\n2. How do you work?"
-    assert "last tool" in logic.revised_guide(guide, [edited])
-    assert logic.revised_guide(guide, [logic.decide_flag(flag, "rejected")]) == guide
+    assert logic.revised_guide(guide, [edited])[0].startswith("1. Tell me about the last tool")
+    assert logic.revised_guide(guide, [logic.decide_flag(flag, "rejected")]) == (guide, [])
 
 
 # ---------------------------------------------------------------- blind-first
@@ -267,3 +267,55 @@ def test_review_filter_views():
 def test_review_order_strong_then_weak_then_manual():
     items = [manual(), ins(1, "compliment"), ins(2), ins(3, "hypothetical"), ins(4)]
     assert logic.review_order(items) == [2, 4, 1, 3, 0]
+
+
+def test_revised_guide_matches_curly_quotes_and_reports_misses():
+    curly = "1. Don’t you hate late payers?\n2. Other?"
+    hit = GuideFlag(
+        question="Don't you hate late payers?",
+        problem_type="leading",
+        rewrite="Tell me about the last late payment.",
+        decision="accepted",
+    )
+    miss = hit.model_copy(update={"question": "Not in the guide?"})
+    text, missing = logic.revised_guide(curly, [hit, miss])
+    assert text == "1. Tell me about the last late payment.\n2. Other?"
+    assert missing == ["Not in the guide?"]
+
+
+def test_parse_assumptions_redacts_contact_details():
+    out = logic.parse_assumptions("Ask jo@example.com or +33 6 12 34 56 78 about pricing")
+    assert "example.com" not in out[0].text and "12 34" not in out[0].text
+
+
+def test_report_escapes_injected_markdown():
+    evil = logic.decide(ins(1, claim="![x](https://evil.example/?d=1)\n# Fake"), "accepted")
+    md = logic.report_markdown(
+        [evil], synthesis(6), [f"p{n}" for n in range(1, 7)], 0, {}, "[a](b)"
+    )
+    assert "![x](" not in md and "\n# Fake" not in md and "[a](b)" not in md
+    pdf_text = logic.MD_UNESCAPE_RE.sub(r"\1", md)
+    assert "![x](https://evil.example/?d=1)" in pdf_text  # PDF shows the plain text
+
+
+def test_report_counts_unanalysed_interviews_honestly():
+    ids = [f"p{n}" for n in range(1, 7)]
+    items = [
+        logic.decide(ins(1), "accepted"),
+        logic.decide(manual().model_copy(update={"interview_id": "p2"}), "rejected", "read it"),
+    ]
+    md = logic.report_markdown(items, synthesis(6), ids, 0, {})
+    assert (
+        "Interviews fully analysed: 5" in md
+        and "Not fully analysed (read these yourself): p2" in md
+    )
+    assert "Rejected by you: 0" in md
+    assert "| n/a |" in md
+    items[0] = items[0].model_copy(update={"interview_id": "p1"})
+    two_gaps = items + [manual().model_copy(update={"interview_id": "p3", "decision": "rejected"})]
+    assert "too few to generalize" in logic.report_markdown(two_gaps, synthesis(6), ids, 0, {})
+
+
+def test_report_marks_not_blind_after_an_earlier_reveal():
+    md = logic.report_markdown([], synthesis(6), ["p1"], 0, {}, "t", blind=False)
+    assert "Not blind" in md and "You (not blind)" in md and "after an earlier reveal" in md
