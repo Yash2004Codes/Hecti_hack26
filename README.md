@@ -70,7 +70,7 @@ replies.
 ## Evaluation
 
 The latest run is on 2026-12-04. It used the Gemini free tier, `gemini-3.5-flash-lite`, and an
-empty cache. The data is 6 synthetic interviews with 208 turns.
+empty cache. The data is 6 synthetic interviews with 208 turns. Of the 6 interviews, 4 were fully analysed. On p1 and p2 Gemini returned HTTP 500, and Probe marked them for manual review. The total time includes the failed calls.
 
 | Metric | Value |
 |---|---|
@@ -81,7 +81,7 @@ empty cache. The data is 6 synthetic interviews with 208 turns.
 | Gold quotes wrongly rejected | 0 |
 | Guide bad-question recall | 4/4 |
 | Model calls | 20 |
-| Total time | 85.0 s |
+| Total time | 85.0 s (6 uploaded, 4 fully analysed, 2 failed) |
 
 Gemini returned HTTP 500 on 2 chunks. Probe marked them `needs_manual_review`.
 See [eval/results/latest.md](eval/results/latest.md) for all metrics.

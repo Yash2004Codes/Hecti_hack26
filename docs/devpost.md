@@ -52,7 +52,7 @@ Eval: 6 synthetic interviews, 208 turns, 4 assumptions, `gemini-3.5-flash-lite`.
 - Insight precision: 18/23. Insight recall: 18/43.
 - Evidence-type accuracy: 17/18.
 - Guide bad-question recall: 4/4. Problem type: 4/4. Extra flags: 0.
-- 20 model calls. 85.0 s total wall time.
+- 20 model calls. 85.0 s total wall time. Of the 6 interviews, 4 were fully analysed. On p1 and p2 Gemini returned HTTP 500, and Probe marked them for manual review. The total time includes the failed calls.
 - The demo cache replays with 0 calls and identical metrics.
 
 ## What we learned

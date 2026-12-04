@@ -40,7 +40,7 @@ interviews with 208 turns and 4 assumptions.
 | Errors | 4 |
 | Wall time: guide audit | 4.7 s |
 | Wall time: pipeline | 80.3 s |
-| Wall time: total | 85.0 s |
+| Wall time: total | 85.0 s (6 uploaded, 4 fully analysed, 2 failed) |
 
 - Probe estimates tokens with the rule 4 characters = 1 token. The provider count can differ.
 - Gemini returned HTTP 500 on 2 chunks. Probe marked those 2 items `needs_manual_review`.
