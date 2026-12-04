@@ -372,8 +372,11 @@ def max_step(has_assumptions: bool, has_transcripts: bool, locked: bool, analyse
     return 5
 
 
+NOT_TRANSCRIPTS = frozenset({"guide.md", "readme.md"})
+
+
 def load_sample_dir(path: str | Path) -> dict:
-    """Read data/sample: transcripts (txt/md/vtt except guide.md), guide.md, assumptions.json.
+    """Read data/sample: transcripts (txt/md/vtt except guide/README), guide.md, assumptions.json.
 
     Missing pieces come back empty; the sample set is owned by the data team.
     """
@@ -392,7 +395,9 @@ def load_sample_dir(path: str | Path) -> dict:
             x if isinstance(x, str) else str(x.get("text", "")) for x in items if x
         ]
     out["transcripts"] = sorted(
-        p for p in root.iterdir() if p.suffix.lower() in SUPPORTED_SUFFIXES and p.name != "guide.md"
+        p
+        for p in root.iterdir()
+        if p.suffix.lower() in SUPPORTED_SUFFIXES and p.name.lower() not in NOT_TRANSCRIPTS
     )
     return out
 

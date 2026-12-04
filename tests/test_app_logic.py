@@ -232,6 +232,7 @@ def test_load_sample_dir(tmp_path):
     assert logic.load_sample_dir(tmp_path / "missing")["transcripts"] == []
     (tmp_path / "p1.txt").write_text("Interviewer: hi\nP1: hello there friend", encoding="utf-8")
     (tmp_path / "guide.md").write_text("1. Would you pay?", encoding="utf-8")
+    (tmp_path / "README.md").write_text("About this data", encoding="utf-8")
     (tmp_path / "assumptions.json").write_text(json.dumps([{"text": "A"}, "B"]), encoding="utf-8")
     out = logic.load_sample_dir(tmp_path)
     assert [p.name for p in out["transcripts"]] == ["p1.txt"]
