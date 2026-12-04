@@ -22,6 +22,15 @@ LIST_PREFIX_RE = re.compile(r"^\d{1,3}[.)]\s+")
 STEPS: tuple[str, ...] = ("Setup", "Guide audit", "Upload", "Blind-first", "Review", "Report")
 
 
+MD_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]()<>#+!|~$:])")
+
+
+def md_escape(text: str) -> str:
+    """Escape Markdown so model or transcript text renders as plain text, never as links,
+    images, HTML or Streamlit directives."""
+    return MD_SPECIAL_RE.sub(r"\\\1", text.replace("\n", " "))
+
+
 class DecisionError(ValueError):
     """A review decision that the rules do not allow."""
 
@@ -386,3 +395,14 @@ def load_sample_dir(path: str | Path) -> dict:
         p for p in root.iterdir() if p.suffix.lower() in SUPPORTED_SUFFIXES and p.name != "guide.md"
     )
     return out
+
+
+def in_view(insight: Insight, view: str) -> bool:
+    """Review filter: All, Pending, Strong evidence or Weak evidence."""
+    if view == "Pending":
+        return insight.decision == "pending"
+    if view == "Strong evidence":
+        return insight.strength == "strong" and insight.status == "ok"
+    if view == "Weak evidence":
+        return insight.strength == "weak" or insight.status != "ok"
+    return True

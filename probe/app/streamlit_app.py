@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:  # `streamlit run` only puts probe/app/ on the pat
 
 import streamlit as st
 
-from probe.app import logic
+from probe.app import logic, theme
 from probe.config import load_config
 from probe.core.cache import Cache
 from probe.core.guide_audit import audit
@@ -156,8 +156,14 @@ def go(step: int) -> None:
 
 def screen_setup() -> None:
     s = st.session_state
-    st.subheader("Setup")
-    st.write("Probe proposes. **You decide** which insights are true and what to build next.")
+    with st.container(key="hero"):
+        st.markdown("## Hear what customers did, not what they say they would do.")
+        st.markdown(
+            "Probe checks your interview guide, pulls evidence from your transcripts and "
+            "proves every quote against the source. You commit to your own reading first. "
+            "Probe proposes; you decide what is true."
+        )
+    st.subheader("Set up the run")
     before = s.mode
     mode = bound(
         st.radio,
@@ -236,8 +242,12 @@ def screen_guide() -> None:
     for n, flag in enumerate(s.flags):
         with st.container(border=True):
             left, right = st.columns(2)
-            left.markdown(f"**Original** :red-badge[{flag.problem_type}]\n\n{flag.question}")
-            right.markdown(f"**Suggested rewrite** · _{flag.decision}_\n\n{flag.rewrite}")
+            left.markdown(
+                f"**Original** :red-badge[{flag.problem_type}]\n\n{logic.md_escape(flag.question)}"
+            )
+            right.markdown(
+                f"**Suggested rewrite** _({flag.decision})_\n\n{logic.md_escape(flag.rewrite)}"
+            )
             edit = st.text_input(
                 "Your version", value=flag.rewrite, key=f"flag_edit{s.audit_no}_{n}"
             )
@@ -399,8 +409,16 @@ def screen_review() -> None:
         st.info("No verified insights in this run. You can still export the report.")
     _bulk_dismiss()
     show_error()
+    view = st.segmented_control(
+        "Show", ["All", "Pending", "Strong evidence", "Weak evidence"], default="All", key="view"
+    )
+    shown = 0
     for n, ins in enumerate(s.insights):
-        _insight_card(n, ins)
+        if logic.in_view(ins, view or "All"):
+            _insight_card(n, ins)
+            shown += 1
+    if total and not shown:
+        st.caption("Nothing in this view. Choose another filter.")
     if logic.export_allowed(s.insights):
         if st.button("Continue to report", type="primary"):
             go(5)
@@ -431,8 +449,9 @@ def _insight_card(n: int, ins) -> None:
     original = s.originals.get(ins.id, ins)
     manual = ins.status == "needs_manual_review"
     v = s.ver.get(ins.id, 0)
-    with st.container(border=True):
-        head = f"**{ins.claim}**"
+    card_key = f"card-done-{n}" if ins.decision != "pending" else f"card-{n}"
+    with st.container(border=True, key=card_key):
+        head = f"**{logic.md_escape(ins.claim)}**"
         if manual:
             st.markdown(f"{head}  \n:violet-badge[needs manual review]")
             st.caption(
@@ -440,13 +459,15 @@ def _insight_card(n: int, ins) -> None:
                 "turns yourself."
             )
         else:
-            tick = "✅ verified" if ins.verified else ""
+            tick = ":green-badge[:material/verified: quote verified]" if ins.verified else ""
+            strength = ":blue-badge[strong]" if ins.strength == "strong" else ":gray-badge[weak]"
+            st.markdown(f"{head}\n\n> {logic.md_escape(ins.quote)}")
             st.markdown(
-                f"{head}  \n> “{ins.quote}”  \n`{ins.interview_id}` turn {ins.turn_id} · "
-                f"{EVIDENCE_BADGE[ins.evidence_type]} · strength **{ins.strength}** · {tick}"
+                f"`{ins.interview_id}`, turn {ins.turn_id} &nbsp; "
+                f"{EVIDENCE_BADGE[ins.evidence_type]} {strength} {tick}"
             )
         if ins.decision != "pending":
-            why = f" — {ins.override_reason}" if ins.override_reason else ""
+            why = f": {logic.md_escape(ins.override_reason)}" if ins.override_reason else ""
             st.caption(f"Decision: **{ins.decision}**{why}")
         reason = st.text_input(
             "One-line reason (needed to reject or edit)", key=f"reason{n}_{v}", max_chars=200
@@ -505,6 +526,34 @@ def screen_report() -> None:
         st.markdown(md)
 
 
+def sidebar() -> None:
+    """Live run panel: where data goes, what the run cost, how far the review is."""
+    s = st.session_state
+    with st.sidebar, st.container(key="sidebar-run"):
+        st.markdown("### This run")
+        st.markdown(
+            {
+                "local": ":green-badge[:material/lock: Local only] Nothing leaves this laptop.",
+                "cloud": ":orange-badge[:material/cloud: Free cloud] Emails and phone numbers "
+                "are redacted before each call.",
+                "demo": ":blue-badge[:material/play_circle: Demo] Saved answers, no calls.",
+            }[s.mode]
+        )
+        c1, c2 = st.columns(2)
+        c1.metric("Interviews", len(s.transcripts))
+        done, total = logic.progress(s.insights)
+        c2.metric("Decided", f"{done}/{total}" if s.result else "-")
+        client = s.get("_client")
+        if client is not None:
+            stats = client.stats.as_dict()
+            c1.metric("Model calls", stats["calls"])
+            c2.metric("Cache hits", stats["cache_hits"])
+            st.caption(f"About {stats['total_tokens']:,} tokens this run.")
+        if s.result and s.result.dropped_count:
+            st.caption(f"{s.result.dropped_count} unverifiable quote(s) dropped.")
+        st.caption("Probe proposes. You decide.")
+
+
 SCREENS = (screen_setup, screen_guide, screen_upload, screen_blind, screen_review, screen_report)
 
 
@@ -512,8 +561,9 @@ def main() -> None:
     """Entry point for `streamlit run`."""
     st.set_page_config(page_title="Probe", page_icon="🔎", layout="wide")
     init_state()
+    st.markdown(theme.CSS, unsafe_allow_html=True)  # constant stylesheet, no user content
+    sidebar()
     st.title("🔎 Probe")
-    st.caption("Customer-discovery auditor: every insight backed by a verbatim quote.")
     stepper()
     st.divider()
     SCREENS[st.session_state.step]()

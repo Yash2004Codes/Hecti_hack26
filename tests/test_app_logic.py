@@ -245,3 +245,19 @@ def test_report_agreement_uses_only_validated_evidence():
     md = logic.report_markdown(items, syn, ["p1"], 0, {})
     assert "| A | supported | no evidence | differ |" in md
     assert "no validated evidence yet" in md
+
+
+def test_md_escape_neutralises_links_html_and_directives():
+    out = logic.md_escape("[click](javascript:alert(1)) <b>x</b> :red[boom] **bold**\nline")
+    assert "\n" not in out
+    for raw in ("](", "<b>", ":red[", "**"):
+        assert raw not in out
+    assert out.startswith("\\[click\\]\\(javascript")
+
+
+def test_review_filter_views():
+    strong, weak = logic.decide(ins(1), "accepted"), ins(2, "compliment")
+    assert logic.in_view(strong, "All") and logic.in_view(weak, "All")
+    assert not logic.in_view(strong, "Pending") and logic.in_view(weak, "Pending")
+    assert logic.in_view(strong, "Strong evidence") and not logic.in_view(weak, "Strong evidence")
+    assert logic.in_view(manual(), "Weak evidence") and not logic.in_view(strong, "Weak evidence")
