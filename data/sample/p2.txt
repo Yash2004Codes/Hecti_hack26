@@ -1,0 +1,36 @@
+Interviewer: Hi, thanks for making time. What do you do?
+P2: I'm a freelance UX designer. I work with two or three startups at a time, usually on monthly retainers.
+Interviewer: Tell me about the last time you sent an invoice to a client.
+P2: Last Friday. I have a Word template and a folder per client. I fill in the hours, save a PDF and email it.
+Interviewer: How do you currently keep track of who owes you money?
+P2: I check my bank app on the first of each month. If a retainer has not landed, I know.
+Interviewer: How do you feel about invoicing in general?
+P2: Invoicing is no problem for me. It takes ten minutes and I barely think about it.
+Interviewer: Walk me through what happened the last time a client paid late.
+P2: One startup was 20 days late in October. I spent about two hours writing to their founder and then to their finance person.
+Interviewer: What did you do while you waited?
+P2: I moved a design review to the following week because I did not want to work for free on top of an unpaid invoice.
+Interviewer: Tell me about the last time you did your accounts at the end of a quarter.
+P2: Last quarter I lost a whole weekend to it. I had to match thirty bank lines to invoices, fix two wrong totals and rebuild a client folder I had deleted by mistake.
+Interviewer: So how would you describe the invoicing side now?
+P2: Fine, really. It is only the quarter end that is a pain.
+Interviewer: Do you use any invoicing software?
+P2: No. A colleague pays for one, but I don't see the point for a few clients.
+Interviewer: What did you try before the Word template?
+P2: A Notion table. It was nice but I kept forgetting to update the paid column.
+Interviewer: Describe the last time you felt stressed about your business. What caused it?
+P2: A client changed scope three times in one sprint and I worked two late nights to deliver. That was far worse than any payment issue.
+Interviewer: Would you pay for a tool that chases clients automatically?
+P2: Maybe. I think I would pay 10 euros a month if it also did my quarter end.
+Interviewer: Tell me about a time a late payment affected your month.
+P2: The October one made me hold off on renewing my design software for a week. Not dramatic, but I noticed.
+Interviewer: What else do you do to remember when money is due?
+P2: I put a recurring task in my to-do app on the 25th of every month: check retainers.
+Interviewer: Would that kind of tool be useful to you?
+P2: It sounds useful. Nice idea, honestly.
+Interviewer: Tell me about the last time you tried a new tool for your business and what happened.
+P2: I tried a time tracker in June. I used it for three weeks and then went back to writing hours in my notes.
+Interviewer: Anything else?
+P2: No, that covers it.
+Interviewer: Thank you very much.
+P2: Happy to help.

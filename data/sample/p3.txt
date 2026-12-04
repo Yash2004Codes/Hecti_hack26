@@ -1,0 +1,34 @@
+Interviewer: Thanks for joining. Please tell me about your studio.
+P3: We are a small illustration and motion studio, three people including me. I run the business side.
+Interviewer: Tell me about the last time you sent an invoice to a client.
+P3: Two days ago. I wrote the details in our shared spreadsheet and sent them to our bookkeeper, who issues the PDF.
+Interviewer: How do you currently keep track of who owes you money?
+P3: The shared spreadsheet has a colour code. Red means overdue. I also look at it every Monday morning during our team call.
+Interviewer: Walk me through what happened the last time a client paid late.
+P3: Last autumn a client was 60 days late with 3,400 euros. I covered a teammate's pay from my savings that month.
+Interviewer: How did you handle the chasing itself?
+P3: I wrote five emails. Then I phoned their office twice. If you need to follow up with me, write to maya.k@example.com or call +33 6 12 34 56 78.
+Interviewer: Sorry, that is noted. What happened in the end?
+P3: They paid after I mentioned our contract's late fee. It was the first time I ever used that clause.
+Interviewer: How many hours a month does the studio spend on this?
+P3: I would say five or six hours a month, mostly me. In the autumn month it was more like twelve.
+Interviewer: Do you use any invoicing software?
+P3: No, we rely on the bookkeeper's system. She charges us a flat fee, so we never bought a tool ourselves.
+Interviewer: What did you try before the shared spreadsheet?
+P3: Sticky notes on a wall. It did not survive the first month.
+Interviewer: Describe the last time you felt stressed about your business. What caused it?
+P3: Late payments, hands down. With three salaries to pay, one missing transfer keeps me awake. The 3,400 euro invoice cost me about two weeks of sleep.
+Interviewer: Did the team know about it?
+P3: I told them after the second week. I should have said earlier.
+Interviewer: Surely a tool that chases clients for you would be great?
+P3: Yes, that would be great, if it did not annoy our clients.
+Interviewer: How much would you pay for it?
+P3: I'd probably pay 30 euros a month for the whole studio, but I cannot promise that.
+Interviewer: Tell me about the last time you tried a new tool for the studio and what happened.
+P3: We tried a project board in spring. Two of us used it, one did not, so we dropped it after six weeks.
+Interviewer: What do you do on the day an invoice becomes overdue?
+P3: Nothing automatic. I add a note in the spreadsheet and decide on Monday whether to write.
+Interviewer: Is there anything else you would like to add?
+P3: Just that the money side is the part I did not train for.
+Interviewer: Thank you for your time.
+P3: Thanks to you.
