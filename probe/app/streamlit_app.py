@@ -159,7 +159,7 @@ def screen_setup() -> None:
     with st.container(key="hero"):
         st.markdown("## Hear what customers did, not what they say they would do.")
         st.markdown(
-            "Probe checks your interview guide, pulls evidence from your transcripts and "
+            "Probe audits your interview guide, pulls evidence from your transcripts and "
             "checks every quote against the source. You commit to your own reading first. "
             "Probe proposes; you decide what is true."
         )
@@ -417,7 +417,8 @@ def screen_review() -> None:
         "Show", ["All", "Pending", "Strong evidence", "Weak evidence"], default="All", key="view"
     )
     shown = 0
-    for n, ins in enumerate(s.insights):
+    for n in logic.review_order(s.insights):  # strong evidence first, manual review last
+        ins = s.insights[n]
         if logic.in_view(ins, view or "All"):
             _insight_card(n, ins)
             shown += 1
@@ -467,19 +468,20 @@ def _insight_card(n: int, ins) -> None:
             strength = ":blue-badge[strong]" if ins.strength == "strong" else ":gray-badge[weak]"
             st.markdown(f"{head}\n\n> {logic.md_escape(ins.quote)}")
             st.markdown(
-                f"`{ins.interview_id}`, turn {ins.turn_id} &nbsp; "
+                f"Interview `{ins.interview_id}`, turn {ins.turn_id} &nbsp; "
                 f"{EVIDENCE_BADGE[ins.evidence_type]} {strength} {tick}"
             )
         if ins.decision != "pending":
             why = f": {logic.md_escape(ins.override_reason)}" if ins.override_reason else ""
             st.caption(f"Decision: **{ins.decision}**{why}")
-        reason = st.text_input(
+        left, right = st.columns(2) if not manual else (st.container(), None)
+        reason = left.text_input(
             "One-line reason (needed to reject or edit)", key=f"reason{n}_{v}", max_chars=200
         )
         new_claim = (
             ins.claim
-            if manual
-            else st.text_input("Edit claim", value=ins.claim, key=f"claim{n}_{v}")
+            if right is None
+            else right.text_input("Edit claim", value=ins.claim, key=f"claim{n}_{v}")
         )
         b1, b2, b3, b4 = st.columns(4)
         action = None
@@ -526,7 +528,7 @@ def screen_report() -> None:
     d2.download_button(
         "Download PDF", logic.report_pdf(md), file_name="probe_report.pdf", mime="application/pdf"
     )
-    with st.expander("Preview", expanded=True):
+    with st.expander("Preview", expanded=True), st.container(key="preview"):
         st.markdown(md)
 
 
@@ -552,7 +554,8 @@ def sidebar() -> None:
             stats = client.stats.as_dict()
             c1.metric("Model calls", stats["calls"])
             c2.metric("Cache hits", stats["cache_hits"])
-            st.caption(f"About {stats['total_tokens']:,} tokens this run.")
+            if stats["calls"]:
+                st.caption(f"About {stats['total_tokens']:,} tokens this run.")
         if s.result and s.result.dropped_count:
             st.caption(f"{s.result.dropped_count} unverifiable quote(s) dropped.")
         st.caption("Probe proposes. You decide.")

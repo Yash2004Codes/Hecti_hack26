@@ -262,3 +262,8 @@ def test_review_filter_views():
     assert not logic.in_view(strong, "Pending") and logic.in_view(weak, "Pending")
     assert logic.in_view(strong, "Strong evidence") and not logic.in_view(weak, "Strong evidence")
     assert logic.in_view(manual(), "Weak evidence") and not logic.in_view(strong, "Weak evidence")
+
+
+def test_review_order_strong_then_weak_then_manual():
+    items = [manual(), ins(1, "compliment"), ins(2), ins(3, "hypothetical"), ins(4)]
+    assert logic.review_order(items) == [2, 4, 1, 3, 0]

@@ -411,3 +411,18 @@ def in_view(insight: Insight, view: str) -> bool:
     if view == "Weak evidence":
         return insight.strength == "weak" or insight.status != "ok"
     return True
+
+
+def review_order(insights: list[Insight]) -> list[int]:
+    """Indices in review order: strong evidence, then weak, then manual-review items.
+
+    Stable within each group, so the founder sees transcript order inside a group.
+    """
+
+    def rank(n: int) -> int:
+        i = insights[n]
+        if i.status != "ok":
+            return 2
+        return 0 if i.strength == "strong" else 1
+
+    return sorted(range(len(insights)), key=rank)

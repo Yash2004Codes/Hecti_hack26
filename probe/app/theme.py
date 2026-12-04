@@ -24,6 +24,8 @@ h1 { letter-spacing: -0.02em; font-weight: 750; }
 [class*="st-key-card-done-"] { opacity: .62; }
 [class*="st-key-card-done-"]:hover, [class*="st-key-card-done-"]:focus-within { opacity: 1; }
 .st-key-sidebar-run [data-testid="stMetricValue"] { font-size: 1.3rem; }
+.st-key-preview h1 { font-size: 1.6rem; }
+.st-key-preview h2 { font-size: 1.2rem; margin-top: 1.2rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 """
