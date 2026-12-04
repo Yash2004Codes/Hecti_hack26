@@ -160,7 +160,7 @@ def screen_setup() -> None:
         st.markdown("## Hear what customers did, not what they say they would do.")
         st.markdown(
             "Probe checks your interview guide, pulls evidence from your transcripts and "
-            "proves every quote against the source. You commit to your own reading first. "
+            "checks every quote against the source. You commit to your own reading first. "
             "Probe proposes; you decide what is true."
         )
     st.subheader("Set up the run")
@@ -219,6 +219,10 @@ def screen_guide() -> None:
         "Paste your interview guide. Probe flags leading, hypothetical, closed and "
         "compound questions and suggests a past-behavior rewrite. Optional."
     )
+    sample_guide = logic.load_sample_dir(SAMPLE_DIR)["guide"]
+    if sample_guide and st.button("Use sample guide", disabled=s.guide_text == sample_guide):
+        set_field("guide_text", sample_guide)  # exact file text, so demo replay hits the cache
+        st.rerun()
     bound(st.text_area, "Interview guide", "guide_text", height=180)
     c1, c2 = st.columns(2)
     if c1.button("Audit my guide", disabled=not s.guide_text.strip()):

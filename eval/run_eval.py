@@ -240,7 +240,8 @@ def to_markdown(r: dict) -> str:
         ("Fallbacks", str(s.get("fallbacks", 0))),
         ("Errors", str(len(s.get("errors", [])))),
         ("Time guide / pipeline / total (s)", " / ".join(f"{r['timing'][k]}" for k in TIMES)),
-        ("Providers", ", ".join(r["providers"]) or "none"),
+        ("Answered by", r.get("answered_by", "unknown")),
+        ("Configured chain", " > ".join(r["providers"]) or "none"),
     ]
     lines += ["| Metric | Value |", "|---|---|"] + [f"| {k} | {v} |" for k, v in rows]
     return "\n".join(lines) + "\n"
@@ -272,6 +273,16 @@ def build_client(args: argparse.Namespace) -> LLMClient:
     if args.demo:
         cache.import_json(config.demo_cache_path)
     return LLMClient(config, cache=cache)
+
+
+def answered_by(providers: list[str], stats: dict) -> str:
+    """Which provider served the run. The client does not log the winner per call, so only
+    claim one when nothing fell back or failed; otherwise say so instead of guessing."""
+    if not stats.get("calls"):
+        return "cache only (no model calls)"
+    if providers and not stats.get("fallbacks") and not stats.get("errors"):
+        return providers[0]
+    return "mixed: see fallbacks and errors"
 
 
 def load_gold(data: Path) -> dict:
@@ -351,6 +362,7 @@ def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
             stats=client.stats.as_dict(),
             timing={k: 0.0 for k in TIMES},
         )
+    results["answered_by"] = answered_by(results["providers"], results.get("stats", {}))
     write_results(results, Path(args.out), now.strftime("%Y%m%d-%H%M%S"))
     print(f"eval {results['status']}: results in {args.out}/latest.md")
     return code

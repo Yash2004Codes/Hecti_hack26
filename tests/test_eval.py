@@ -179,3 +179,13 @@ def test_main_all_providers_failed(tmp_path):
     r = json.loads((out / "latest.json").read_text())
     assert r["status"] == "needs_manual_review" and r["error"] == AllProvidersFailed.__name__
     assert "needs_manual_review" in to_markdown(r)
+
+
+def test_answered_by_never_claims_an_unused_provider():
+    from eval.run_eval import answered_by
+
+    chain = ["gemini:gemini-3.5-flash", "ollama:qwen2.5:7b"]
+    assert answered_by(chain, {"calls": 3, "fallbacks": 0, "errors": []}) == chain[0]
+    assert answered_by(chain, {"calls": 3, "fallbacks": 1, "errors": []}).startswith("mixed")
+    assert answered_by(chain, {"calls": 3, "fallbacks": 0, "errors": ["x"]}).startswith("mixed")
+    assert answered_by(chain, {"calls": 0}).startswith("cache only")

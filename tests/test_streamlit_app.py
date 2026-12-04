@@ -196,3 +196,17 @@ def test_edit_boxes_get_fresh_keys_after_decisions_and_reaudit():
     assert at.text_input(key="flag_edit1_0").value.startswith("Tell me")
     button(at, "Audit my guide").click().run()
     assert {t.key for t in at.text_input} == {"flag_edit2_0"}
+
+
+def test_sample_buttons_fill_exact_sample_text():
+    from probe.app.logic import load_sample_dir
+    from probe.app.streamlit_app import SAMPLE_DIR
+
+    sample = load_sample_dir(SAMPLE_DIR)
+    at = start()
+    button(at, "Use sample assumptions").click().run()
+    assert at.session_state["assumptions_text"] == "\n".join(sample["assumptions"])
+    button(at, "Continue").click().run()
+    button(at, "Use sample guide").click().run()
+    assert at.session_state["guide_text"] == sample["guide"]
+    assert at.text_area[0].value == sample["guide"]
