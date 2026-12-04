@@ -1,0 +1,15 @@
+services:
+  probe:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Judges can run with no key: replays the committed demo cache.
+      DEMO_MODE: ${DEMO_MODE:-true}
+      # Reach Ollama running on the host machine.
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
