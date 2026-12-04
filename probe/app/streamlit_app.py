@@ -51,6 +51,8 @@ DEFAULTS: dict = {
     "result": None,
     "insights": [],
     "originals": {},
+    "audit_no": 0,  # bumped per audit so edit boxes get new keys (browser drops stale text)
+    "ver": {},  # per-insight version, bumped per decision for the same reason
     "error": None,
 }
 
@@ -93,8 +95,10 @@ def get_client() -> LLMClient:
     config = replace(load_config(), demo_mode=mode == "demo", local_only=mode == "local")
     if mode == "demo":
         cache = Cache(":memory:")
-        if Path(config.demo_cache_path).is_file():
-            cache.import_json(config.demo_cache_path)
+        demo = Path(config.demo_cache_path)
+        demo = demo if demo.is_absolute() else ROOT / demo
+        if demo.is_file():
+            cache.import_json(str(demo))
     else:
         cache = Cache(config.cache_path)
     s["_client"], s["_client_mode"] = LLMClient(config, cache=cache), mode
@@ -215,8 +219,7 @@ def screen_guide() -> None:
         try:
             with st.spinner("Auditing questions..."):
                 s.flags = audit(s.guide_text, get_client())
-            for key in [k for k in s.to_dict() if str(k).startswith("flag_edit")]:
-                del s[key]
+            s.audit_no += 1
         except Exception as exc:  # noqa: BLE001 - every failure gets a friendly message
             s.error = logic.friendly_error(exc)
         st.rerun()
@@ -235,7 +238,9 @@ def screen_guide() -> None:
             left, right = st.columns(2)
             left.markdown(f"**Original** :red-badge[{flag.problem_type}]\n\n{flag.question}")
             right.markdown(f"**Suggested rewrite** · _{flag.decision}_\n\n{flag.rewrite}")
-            edit = st.text_input("Your version", value=flag.rewrite, key=f"flag_edit{n}")
+            edit = st.text_input(
+                "Your version", value=flag.rewrite, key=f"flag_edit{s.audit_no}_{n}"
+            )
             b1, b2, b3 = st.columns(3)
             if b1.button("Accept", key=f"flag_acc{n}"):
                 s.flags[n] = logic.decide_flag(flag, "accepted")
@@ -425,6 +430,7 @@ def _insight_card(n: int, ins) -> None:
     s = st.session_state
     original = s.originals.get(ins.id, ins)
     manual = ins.status == "needs_manual_review"
+    v = s.ver.get(ins.id, 0)
     with st.container(border=True):
         head = f"**{ins.claim}**"
         if manual:
@@ -443,10 +449,12 @@ def _insight_card(n: int, ins) -> None:
             why = f" — {ins.override_reason}" if ins.override_reason else ""
             st.caption(f"Decision: **{ins.decision}**{why}")
         reason = st.text_input(
-            "One-line reason (needed to reject or edit)", key=f"reason{n}", max_chars=200
+            "One-line reason (needed to reject or edit)", key=f"reason{n}_{v}", max_chars=200
         )
         new_claim = (
-            ins.claim if manual else st.text_input("Edit claim", value=ins.claim, key=f"claim{n}")
+            ins.claim
+            if manual
+            else st.text_input("Edit claim", value=ins.claim, key=f"claim{n}_{v}")
         )
         b1, b2, b3, b4 = st.columns(4)
         action = None
@@ -461,9 +469,7 @@ def _insight_card(n: int, ins) -> None:
         if action:
             try:  # always decide from Probe's original, so an accept never keeps an edit
                 s.insights[n] = logic.decide(original, action[0], reason, action[1])
-                s.pop(f"reason{n}", None)
-                if action[0] != "edited":
-                    s.pop(f"claim{n}", None)
+                s.ver[ins.id] = v + 1  # fresh boxes: cleared reason, claim from the decision
             except logic.DecisionError as exc:
                 s.error = f"{ins.id}: {exc}"
             st.rerun()

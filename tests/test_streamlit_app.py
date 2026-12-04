@@ -146,8 +146,8 @@ def test_blind_reading_cannot_be_redone_after_reveal():
 def test_accept_after_edit_restores_probe_claim():
     at = reveal(start())
     original = at.session_state["insights"][0].claim
-    at.text_input(key="reason0").input("too strong").run()
-    at.text_input(key="claim0").input("My wording").run()
+    at.text_input(key="reason0_0").input("too strong").run()
+    at.text_input(key="claim0_0").input("My wording").run()
     next(b for b in at.button if b.key == "edit0").click().run()
     assert at.session_state["insights"][0].decision == "edited"
     next(b for b in at.button if b.key == "acc0").click().run()
@@ -172,7 +172,27 @@ def test_text_survives_repeated_edits_and_step_changes():
 def test_report_stats_are_per_run_snapshot():
     at = reveal(start())
     for n in range(len(at.session_state["insights"])):
-        at.text_input(key=f"reason{n}").input("not useful").run()
+        at.text_input(key=f"reason{n}_0").input("not useful").run()
         next(b for b in at.button if b.key == f"rej{n}").click().run()
     button(at, "Continue to report").click().run()
     assert at.metric[1].value == str(at.session_state["result"].stats["calls"])
+
+
+def test_edit_boxes_get_fresh_keys_after_decisions_and_reaudit():
+    at = reveal(start())
+    at.text_input(key="reason0_0").input("too strong").run()
+    at.text_input(key="claim0_0").input("My wording").run()
+    next(b for b in at.button if b.key == "edit0").click().run()
+    next(b for b in at.button if b.key == "acc0").click().run()
+    keys = {t.key for t in at.text_input}
+    assert "reason0_2" in keys and "claim0_2" in keys and "reason0_0" not in keys
+    assert at.text_input(key="claim0_2").value == at.session_state["originals"]["p1-1"].claim
+    assert at.text_input(key="reason0_2").value == ""
+
+    at.session_state["step"] = 1
+    at.run()
+    at.text_area[0].input("1. Would you pay?").run()
+    button(at, "Audit my guide").click().run()
+    assert at.text_input(key="flag_edit1_0").value.startswith("Tell me")
+    button(at, "Audit my guide").click().run()
+    assert {t.key for t in at.text_input} == {"flag_edit2_0"}
