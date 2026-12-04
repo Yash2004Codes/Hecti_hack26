@@ -1,0 +1,40 @@
+digraph Probe {
+  rankdir=LR;
+  compound=true;
+  nodesep=0.3; ranksep=0.4;
+  fontname="Helvetica"; fontsize=18;
+  node [shape=box, style="rounded,filled", fillcolor="#F4F4F2", color="#6B7280",
+        fontname="Helvetica", fontsize=14, margin="0.2,0.12"];
+  edge [color="#4B5563", fontname="Helvetica", fontsize=12];
+
+  founder [label="Founder", shape=ellipse, fillcolor="#E5E7EB"];
+
+  subgraph cluster_app {
+    label="Streamlit app (6 steps)"; style="rounded,filled"; fillcolor="#FAFAF9"; color="#9CA3AF";
+    app [label="1 Setup\n2 Guide audit\n3 Upload\n4 Blind-first\n5 Review\n6 Report"];
+  }
+
+  subgraph cluster_pipe {
+    label="Pipeline (probe/pipeline.py)"; style="rounded,filled"; fillcolor="#F3F6FA"; color="#9CA3AF";
+    ingest [label="ingest\nparse turns\nredact emails\nand phones"];
+    llmstep [label="guide_audit\n/ extract\n(LLM, JSON out)", fillcolor="#E8EEF7"];
+    verify [label="verify\n(pure Python)\nverbatim quote in\ncited turn, fuzzy >= 90\ndrop + count the rest", fillcolor="#E6F0E6"];
+    synth [label="synthesize\nthemes, coverage,\ngaps, sample-size\nrule (<5)"];
+    review [label="founder review\nblind-first,\ndecisions,\nexport gate", fillcolor="#F7EEDC"];
+    export [label="export\nvalidated insights\nonly: Markdown / PDF"];
+    ingest -> llmstep -> verify -> synth -> review -> export;
+  }
+
+  subgraph cluster_llm {
+    label="LLM client (probe/llm/client.py)"; style="rounded,filled"; fillcolor="#FAFAF9"; color="#9CA3AF";
+    chain [label="Provider chain\nGroq -> Gemini -> Ollama\n(local-only mode: Ollama only)"];
+    rules [label="temperature 0\n1 JSON repair retry\nfailure -> needs_manual_review", shape=note, fillcolor="#FFFFFF"];
+    cache [label="SQLite cache\nkey = sha256(request)", shape=cylinder, fillcolor="#EDEDEA"];
+    chain -> rules [style=dashed, arrowhead=none];
+    chain -> cache [dir=both, label="hit / store"];
+  }
+
+  founder -> app [label="guide,\ntranscripts"];
+  app -> ingest [lhead=cluster_pipe];
+  llmstep -> chain [xlabel="redacted prompts", constraint=false];
+}
