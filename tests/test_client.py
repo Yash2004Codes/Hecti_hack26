@@ -14,6 +14,7 @@ from probe.llm.client import (
     TransientError,
     build_providers,
     is_transient,
+    retry_after_seconds,
 )
 
 
@@ -160,3 +161,21 @@ def test_is_transient():
 
 def test_config_repr_hides_keys():
     assert "secret" not in repr(replace(Config(), groq_api_key="secret"))
+
+
+def test_retry_after_header_is_honored_and_capped():
+    class Resp:
+        def __init__(self, v):
+            self.headers = {"retry-after": v}
+
+    class E(TransientError):
+        def __init__(self, v):
+            self.response = Resp(v)
+
+    assert retry_after_seconds(E("12")) == 12.0
+    assert retry_after_seconds(E("999")) == 30.0
+    assert retry_after_seconds(E("soon")) == 0.0
+    assert retry_after_seconds(TransientError("x")) == 0.0
+    client, sleeps = make(Fake({"a": [E("7"), GOOD]}))
+    client.complete_json("t", "s", "u", Out)
+    assert sleeps == [7.0] or sleeps[0] >= 7.0

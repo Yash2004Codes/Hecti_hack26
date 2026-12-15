@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-04T15:57:19+00:00",
+  "date": "2026-12-15T10:24:08+00:00",
   "status": "ok",
   "dataset": "6 interviews, 208 turns, 4 assumptions",
   "providers": [
-    "gemini:gemini-3.5-flash-lite",
+    "groq:openai/gpt-oss-120b",
+    "groq2:openai/gpt-oss-120b",
     "ollama:qwen2.5:7b"
   ],
   "mode": {
@@ -12,24 +13,24 @@
     "fresh": false
   },
   "insights": {
-    "predicted": 23,
-    "manual_review": 2,
+    "predicted": 28,
+    "manual_review": 0,
     "gold": 43,
-    "matched": 18,
-    "precision": "18/23 (0.78)",
-    "recall": "18/43 (0.42)",
-    "evidence_type_accuracy": "17/18 (0.94)",
-    "strength_accuracy": "17/18 (0.94)"
+    "matched": 23,
+    "precision": "23/28 (0.82)",
+    "recall": "23/43 (0.53)",
+    "evidence_type_accuracy": "18/23 (0.78)",
+    "strength_accuracy": "18/23 (0.78)"
   },
   "verifier": {
-    "kept": 23,
+    "kept": 28,
     "dropped": 0,
-    "pass_rate": "23/23 (1.00)"
+    "pass_rate": "28/28 (1.00)"
   },
   "hallucination": {
     "fabricated_total": 129,
-    "fabricated_caught": 120,
-    "caught": "120/129 (0.93)",
+    "fabricated_caught": 129,
+    "caught": "129/129 (1.00)",
     "gold_quotes": 43,
     "false_rejects": 0
   },
@@ -39,31 +40,26 @@
     "agreement": "1/4 (0.25)"
   },
   "stats": {
-    "calls": 20,
+    "calls": 16,
     "cache_hits": 0,
-    "tokens_in": 23340,
-    "tokens_out": 2342,
-    "total_tokens": 25682,
-    "fallbacks": 2,
-    "errors": [
-      "gemini: InternalServerError",
-      "ollama: APIConnectionError",
-      "gemini: InternalServerError",
-      "ollama: APIConnectionError"
-    ]
+    "tokens_in": 18070,
+    "tokens_out": 2576,
+    "total_tokens": 20646,
+    "fallbacks": 0,
+    "errors": []
   },
   "timing": {
-    "guide_s": 4.692,
-    "pipeline_s": 80.284,
-    "total_s": 84.977
+    "guide_s": 3.859,
+    "pipeline_s": 130.965,
+    "total_s": 134.824
   },
   "guide": {
     "gold": 4,
-    "flags": 4,
+    "flags": 5,
     "matched": 4,
     "recall": "4/4 (1.00)",
     "problem_type_accuracy": "4/4 (1.00)",
-    "extra_flags": 0
+    "extra_flags": 1
   },
-  "answered_by": "mixed: see fallbacks and errors"
+  "answered_by": "groq:openai/gpt-oss-120b"
 }

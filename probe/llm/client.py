@@ -18,6 +18,7 @@ from probe.core.cache import Cache, cache_key, prompt_key
 
 MAX_TRIES = 3
 BACKOFF_BASE = 1.0
+MAX_RETRY_AFTER = 30.0
 GROQ_URL = "https://api.groq.com/openai/v1"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -101,6 +102,16 @@ def build_providers(config: Config, local_only: bool | None = None) -> list[Prov
                 Provider("ollama", config.ollama_base_url, config.ollama_model, "ollama")
             )
     return providers
+
+
+def retry_after_seconds(exc: BaseException) -> float:
+    """Seconds the server asked us to wait (Retry-After header), capped; 0 if absent."""
+    headers = getattr(getattr(exc, "response", None), "headers", None)
+    try:
+        value = float(headers.get("retry-after")) if headers else 0.0
+    except (TypeError, ValueError):
+        value = 0.0
+    return min(max(value, 0.0), MAX_RETRY_AFTER)
 
 
 def is_transient(exc: BaseException) -> bool:
@@ -253,7 +264,8 @@ class LLMClient:
             except Exception as exc:
                 if not is_transient(exc) or attempt == MAX_TRIES - 1:
                     raise
-                self._sleep(BACKOFF_BASE * 2**attempt + random.uniform(0, 0.5))
+                delay = BACKOFF_BASE * 2**attempt + random.uniform(0, 0.5)
+                self._sleep(max(delay, retry_after_seconds(exc)))
                 continue
             self.stats.tokens_out += approx_tokens(text)
             return text

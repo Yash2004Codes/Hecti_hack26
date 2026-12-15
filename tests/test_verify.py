@@ -67,3 +67,37 @@ def test_verify_all_drops_and_counts():
 
 def test_normalize():
     assert normalize("  Don’t   STOP, now! ") == "don t stop now"
+
+
+LONG_TURN = Turn(
+    turn_id=2,
+    speaker="P1",
+    text=(
+        "Every month I spend about 45 minutes chasing two flatmates for money and last month "
+        "one of them paid 12 days late so I covered 180 euros out of my own pocket."
+    ),
+)
+LONG_QUOTE = (
+    "Every month I spend about 45 minutes chasing two flatmates for money and last month "
+    "one of them paid 12 days late"
+)
+
+
+def test_invented_words_hidden_in_a_long_real_quote_are_rejected():
+    fake = ins(f"{LONG_QUOTE} reportedly quarterly zeppelin")
+    assert not verify(fake, [LONG_TURN])
+
+
+def test_changed_number_in_a_long_quote_is_rejected():
+    assert not verify(ins(LONG_QUOTE.replace("45", "78")), [LONG_TURN])
+    assert not verify(ins(LONG_QUOTE.replace("12 days", "30 days")), [LONG_TURN])
+
+
+def test_long_real_quote_and_small_slips_still_pass():
+    assert verify(ins(LONG_QUOTE), [LONG_TURN])
+    assert verify(ins(LONG_QUOTE.replace("flatmates", "flatmate")), [LONG_TURN])  # near match
+    assert verify(ins(LONG_QUOTE.replace("chasing", "chasing um")), [LONG_TURN])  # 1 stray word
+
+
+def test_two_invented_words_in_a_long_quote_are_rejected():
+    assert not verify(ins(LONG_QUOTE.replace("chasing", "chasing zeppelin quarterly")), [LONG_TURN])
